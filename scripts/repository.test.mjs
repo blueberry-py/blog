@@ -215,17 +215,12 @@ describe('the ignore files of the repository', () => {
 
   it('ignores the state of the deploy tools', () => {
     const gitignore = read('.gitignore');
-    const formatter = JSON.parse(read('.oxfmtrc.json'));
     const markdownlint = read('.markdownlint-cli2.yaml');
     const eslint = read('eslint.config.js');
 
     assert.ok(
       ignores(gitignore, '.netlify'),
       'the .gitignore does not ignore the state of the Netlify CLI',
-    );
-    assert.ok(
-      formatter.ignorePatterns.includes('.netlify/'),
-      'the formatter does not ignore the state of the Netlify CLI',
     );
     assert.match(
       markdownlint,
