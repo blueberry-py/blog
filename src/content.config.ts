@@ -1,7 +1,8 @@
-import { defineCollection } from 'astro:content';
-import { glob, type Loader, type LoaderContext } from 'astro/loaders';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { glob, type Loader, type LoaderContext } from 'astro/loaders';
+import { defineCollection } from 'astro:content';
 
 import { pageSchema, postCollectionSchema } from './lib/content-schema.ts';
 import { withoutMissingCover } from './lib/cover.ts';

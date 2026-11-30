@@ -1,10 +1,10 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { getCollection, render } from 'astro:content';
 import { experimental_AstroContainer } from 'astro/container';
+import { getCollection, render } from 'astro:content';
 
-import { SITE_SUBTITLE, SITE_TITLE, withBase } from '../lib/site.ts';
 import { sortPosts } from '../lib/posts.ts';
+import { SITE_SUBTITLE, SITE_TITLE, withBase } from '../lib/site.ts';
 
 /**
  * The feed of the posts.
