@@ -18,7 +18,7 @@
     "test": "node --import ./scripts/test-setup.mjs --test --test-concurrency=1 scripts/formatter.test.mjs scripts/tooling.test.mjs scripts/collections.test.mjs scripts/routes.test.mjs scripts/taxonomy.test.mjs scripts/deployment.test.mjs scripts/repository.test.mjs scripts/public-guard.test.mjs scripts/build-host.test.mjs scripts/cover.test.mjs"
   },
   "dependencies": {
-    "@astrojs/rss": "4.0.19",
+    "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "^3.7.6",
     "@oddbird/popover-polyfill": "^0.7.3"
   },
