@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@astrojs/rss": "4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/sitemap": "^3.7.7",
     "@oddbird/popover-polyfill": "^0.7.3"
   },
   "devDependencies": {
