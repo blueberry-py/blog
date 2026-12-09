@@ -18,8 +18,8 @@
     "test": "node --import ./scripts/test-setup.mjs --test --test-concurrency=1 scripts/formatter.test.mjs scripts/tooling.test.mjs scripts/collections.test.mjs scripts/routes.test.mjs scripts/taxonomy.test.mjs scripts/deployment.test.mjs scripts/repository.test.mjs scripts/public-guard.test.mjs scripts/build-host.test.mjs scripts/cover.test.mjs"
   },
   "dependencies": {
-    "@astrojs/rss": "4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
     "@oddbird/popover-polyfill": "^0.7.3"
   },
   "devDependencies": {
@@ -27,22 +27,22 @@
     "@astrojs/compiler-rs": "^0.5.3",
     "@astrojs/markdown-remark": "^7.3.10",
     "@eslint/js": "10.0.1",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
-    "globals": "^17.14.0",
+    "globals": "^17.15.0",
     "husky": "9.1.7",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "markdownlint-cli2": "^0.24.2",
-    "oxfmt": "^0.80.0",
+    "oxfmt": "^0.82.0",
     "smol-toml": "1.9.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.74.0",
-    "wrangler": "^4.169.0",
+    "typescript-eslint": "^8.75.0",
+    "wrangler": "^4.171.1",
     "yaml": "2.9.1"
   },
   "engines": {
     "node": ">=22.23.4"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.28.0"
 }
