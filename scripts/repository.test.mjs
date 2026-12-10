@@ -34,11 +34,13 @@ const CONFIGURATION_FILES = [
   '.oxfmtrc.json',
   'README.md',
   'astro.config.mjs',
+  'cloudflare.config.ts',
   'eslint.config.js',
   'lint-staged.config.js',
   'netlify.toml',
   'package.json',
   'vercel.json',
+  'wrangler.config.ts',
   'wrangler.toml',
 ];
 
