@@ -161,7 +161,7 @@ links would all answer with a 404.
 | Netlify            | `netlify.toml`                 | `dist`  | `pnpm build:root`                                                                   |
 | Render             | the dashboard of the site      | `dist`  | `pnpm build:root`                                                                   |
 | Vercel             | `vercel.json`                  | `dist`  | `pnpm build:root`                                                                   |
-| Cloudflare Workers | `wrangler.toml`                | `dist`  | `pnpm build:root`, published by `pnpm deploy:cloudflare`                            |
+| Cloudflare Workers | `cloudflare.config.ts`         | `dist`  | `pnpm build:root`, published by `pnpm deploy:cloudflare`                            |
 
 The source of the GitHub Pages site has to be set to "GitHub Actions" in the
 settings of the repository, otherwise the workflow has no site to deploy to.
@@ -194,7 +194,9 @@ static site are made in its dashboard:
 ### Cloudflare Workers
 
 The Worker serves the static output of the site, and the 404 page of the site is
-the page of the unknown URLs. The deployment builds the site first:
+the page of the unknown URLs. `cloudflare.config.ts` holds the Worker, and
+`wrangler.config.ts` holds the build settings of the Wrangler bundler: the
+directory it publishes. The deployment builds the site first:
 
 ```sh
 pnpm deploy:cloudflare
@@ -203,10 +205,17 @@ pnpm deploy:cloudflare
 A deployment from the Cloudflare dashboard (Workers Builds) uses the build
 command `pnpm build:root` and the deploy command `pnpm deploy:cloudflare`.
 
-Cloudflare builds a preview of every branch with `wrangler preview`, which stops
-when the configuration holds no `previews` block. The Worker sets no variables,
-no secrets and no bindings, so the block of `wrangler.toml` is empty: the preview
-reads the assets and the compatibility settings of the Worker itself.
+A preview of a branch is deployed from the built output with
+`cf previews deploy`, which evaluates the configuration with `isPreview` set.
+The Worker sets no variables, no secrets and no bindings, so a preview needs no
+settings of its own: `cloudflare.config.ts` gives it the assets and the
+compatibility settings of the Worker itself.
+
+```sh
+pnpm build:root && pnpm exec cf previews deploy dist
+```
+
+`wrangler.toml` stays for the local preview below, which `wrangler dev` reads.
 
 The Worker can be served locally, against the built output:
 

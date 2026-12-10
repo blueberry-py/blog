@@ -74,11 +74,6 @@ function netlify() {
   return readToml('netlify.toml');
 }
 
-/** The settings of the Cloudflare Workers deployment. */
-function wrangler() {
-  return readToml('wrangler.toml');
-}
-
 describe('the deployment to GitHub Pages', () => {
   it('builds the site with the Astro action', () => {
     assert.ok(
@@ -192,11 +187,27 @@ describe('the deployment to Netlify', () => {
 
 describe('the deployment to Cloudflare Workers', () => {
   it('serves the static output of the site', () => {
-    assert.equal(wrangler().assets?.directory, './dist');
+    assert.match(
+      read('wrangler.config.ts'),
+      /assetsDirectory: '\.\/dist'/,
+      'the Wrangler bundler does not publish the built site',
+    );
   });
 
   it('serves the 404 page of the site', () => {
-    assert.equal(wrangler().assets?.not_found_handling, '404-page');
+    assert.match(
+      read('cloudflare.config.ts'),
+      /notFoundHandling: '404-page'/,
+      'the Worker does not serve the 404 page of the site',
+    );
+  });
+
+  it('keeps no item of the migration to cf', () => {
+    assert.doesNotMatch(
+      read('cloudflare.config.ts'),
+      /TODO\(@cloudflare\)|throw new Error/,
+      'cloudflare.config.ts still holds an item of the migration',
+    );
   });
 
   it('builds the site without a shell script', () => {
@@ -206,25 +217,6 @@ describe('the deployment to Cloudflare Workers', () => {
       text,
       /build\.sh/,
       'the build still runs a shell script',
-    );
-  });
-
-  it('gives a preview of a branch the settings of the Worker', () => {
-    const config = wrangler();
-
-    assert.ok(
-      'previews' in config,
-      'wrangler.toml holds no previews block, and a preview of a branch stops without one',
-    );
-    assert.deepEqual(
-      Object.keys(config.previews),
-      [],
-      'the preview asks for settings of its own, while the Worker gives the settings of the site',
-    );
-    assert.equal(
-      config.vars,
-      undefined,
-      'the Worker has variables, which a preview of a branch is not given by the Worker itself',
     );
   });
 });
@@ -267,6 +259,10 @@ describe('the deployment the README documents', () => {
       /build\s+command `pnpm build:root`/,
       'the README does not tell the dashboard of Cloudflare to build the site for its host',
     );
+  });
+
+  it('documents the preview of a branch', () => {
+    assert.match(read('README.md'), /cf previews deploy/);
   });
 
   it('tells the reader how the Worker is served locally', () => {
@@ -321,11 +317,17 @@ describe('the deployment of the site', () => {
     );
   });
 
-  it('deploys the site to Cloudflare Workers with Wrangler', () => {
+  it('deploys the site to Cloudflare Workers with cf', () => {
     const scripts = readJson('package.json').scripts ?? {};
 
     assert.match(scripts['deploy:cloudflare'] ?? '', /build/);
-    assert.match(scripts['deploy:cloudflare'] ?? '', /wrangler\s+deploy/);
+    assert.match(scripts['deploy:cloudflare'] ?? '', /cf\s+deploy/);
+  });
+
+  it('has cf as a development dependency', () => {
+    const dependencies = readJson('package.json').devDependencies ?? {};
+
+    assert.ok(dependencies.cf, 'cf is not a development dependency');
   });
 
   it('has Wrangler as a development dependency', () => {

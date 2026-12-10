@@ -14,3 +14,9 @@ node_modules/
 # The public tree holds the favicon; the pages of another site must not come back
 /public/*
 !/public/favicon-32x32.png
+
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+.cloudflare/
