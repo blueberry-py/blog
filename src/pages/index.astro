@@ -1,8 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
+
 import PostCard from '../components/PostCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { sortPosts } from '../lib/posts.ts';
 import {
   formatDateTime,
   formatListDate,
@@ -11,7 +13,6 @@ import {
   SITE_TITLE,
   withBase,
 } from '../lib/site.ts';
-import { sortPosts } from '../lib/posts.ts';
 import { collectTerms, sortTerms } from '../lib/taxonomy.ts';
 
 const posts = sortPosts(

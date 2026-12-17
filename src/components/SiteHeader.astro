@@ -1,13 +1,14 @@
 ---
 import { Image } from 'astro:assets';
+
 import avatar from '../assets/avatar.jpg';
-import SocialLinks from './SocialLinks.astro';
 import {
   currentPath,
   SITE_SUBTITLE,
   SITE_TITLE,
   withBase,
 } from '../lib/site.ts';
+import SocialLinks from './SocialLinks.astro';
 
 const links = [
   { href: '/', label: 'Home' },

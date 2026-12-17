@@ -1,7 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import PostCard from './PostCard.astro';
+
 import { withBase } from '../lib/site.ts';
+import PostCard from './PostCard.astro';
 
 interface Props {
   posts: CollectionEntry<'posts'>[];

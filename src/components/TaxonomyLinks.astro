@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import { collectTerms, termSlug } from '../lib/taxonomy.ts';
+
 import { withBase } from '../lib/site.ts';
+import { collectTerms, termSlug } from '../lib/taxonomy.ts';
 
 interface Props {
   tags?: string[];
