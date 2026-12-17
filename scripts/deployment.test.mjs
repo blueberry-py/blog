@@ -219,6 +219,40 @@ describe('the deployment to Cloudflare Workers', () => {
       'the build still runs a shell script',
     );
   });
+
+  it('holds no item of the previous preview model', () => {
+    assert.doesNotMatch(
+      read('wrangler.toml'),
+      /\[previews\]/,
+      'wrangler.toml still configures the preview that cf deploys',
+    );
+  });
+
+  it('previews the Worker that the deployment serves', () => {
+    const worker = readToml('wrangler.toml');
+    const config = read('cloudflare.config.ts');
+    const name = /name: '([^']+)'/.exec(config)?.[1];
+    const date = /compatibilityDate: '([^']+)'/.exec(config)?.[1];
+    const directory = /assetsDirectory: '\.\/([^']+)'/.exec(
+      read('wrangler.config.ts'),
+    )?.[1];
+
+    assert.equal(
+      worker.name,
+      name,
+      'the local preview serves another Worker than the deployment',
+    );
+    assert.equal(
+      worker.compatibility_date,
+      date,
+      'the local preview runs the Worker on another compatibility date',
+    );
+    assert.equal(
+      worker.assets?.directory,
+      `./${directory}`,
+      'the local preview serves another directory than the deployment',
+    );
+  });
 });
 
 describe('the deployment to Vercel', () => {
@@ -256,7 +290,7 @@ describe('the deployment the README documents', () => {
     );
     assert.match(
       readme,
-      /build\s+command `pnpm build:root`/,
+      /build\s+command:?\s+`pnpm build:root`/i,
       'the README does not tell the dashboard of Cloudflare to build the site for its host',
     );
   });

@@ -161,7 +161,7 @@ links would all answer with a 404.
 | Netlify            | `netlify.toml`                 | `dist`  | `pnpm build:root`                                                                   |
 | Render             | the dashboard of the site      | `dist`  | `pnpm build:root`                                                                   |
 | Vercel             | `vercel.json`                  | `dist`  | `pnpm build:root`                                                                   |
-| Cloudflare Workers | `cloudflare.config.ts`         | `dist`  | `pnpm build:root`, published by `pnpm deploy:cloudflare`                            |
+| Cloudflare Workers | `cloudflare.config.ts`         | `dist`  | `pnpm build:root`, published by `cf deploy dist`                                    |
 
 The source of the GitHub Pages site has to be set to "GitHub Actions" in the
 settings of the repository, otherwise the workflow has no site to deploy to.
@@ -196,14 +196,25 @@ static site are made in its dashboard:
 The Worker serves the static output of the site, and the 404 page of the site is
 the page of the unknown URLs. `cloudflare.config.ts` holds the Worker, and
 `wrangler.config.ts` holds the build settings of the Wrangler bundler: the
-directory it publishes. The deployment builds the site first:
+directory it publishes.
+
+The site is published by Workers Builds, which builds and deploys the repository
+after a push. Its settings are in the dashboard, **Settings** > **Build**:
+
+- Build command: `pnpm build:root`
+- Deploy command: `pnpm exec cf deploy dist`
+- Preview command: `pnpm exec cf previews deploy dist`
+
+The deploy command takes the output the build command produced; it does not run
+the build again. `cf` is a development dependency, so the deployment runs the
+version the repository pins.
+
+A machine that is not Workers Builds deploys with one command, which builds the
+site first:
 
 ```sh
 pnpm deploy:cloudflare
 ```
-
-A deployment from the Cloudflare dashboard (Workers Builds) uses the build
-command `pnpm build:root` and the deploy command `pnpm deploy:cloudflare`.
 
 A preview of a branch is deployed from the built output with
 `cf previews deploy`, which evaluates the configuration with `isPreview` set.
@@ -211,11 +222,21 @@ The Worker sets no variables, no secrets and no bindings, so a preview needs no
 settings of its own: `cloudflare.config.ts` gives it the assets and the
 compatibility settings of the Worker itself.
 
+If the Worker still uses the previous preview model, complete the one-time
+switch to Worker Previews and set the preview command above.
+
+Outside Workers Builds, a preview is deployed with the build:
+
 ```sh
 pnpm build:root && pnpm exec cf previews deploy dist
 ```
 
-`wrangler.toml` stays for the local preview below, which `wrangler dev` reads.
+`cf dev` runs the development server of the framework, which for this site is
+Astro serving it from its source, so it does not exercise the Worker that the
+deployment serves. That Worker is served locally by `wrangler dev`, which reads
+`wrangler.toml`: `cf` reads `wrangler.config.ts`, Wrangler itself does not. The
+file holds the values of `cloudflare.config.ts`, and the tests keep the two in
+step.
 
 The Worker can be served locally, against the built output:
 

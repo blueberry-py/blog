@@ -1,14 +1,11 @@
-# Configure Cloudflare Worker
+# The local preview of the Worker: `wrangler dev` reads this file, because the
+# settings of `wrangler.config.ts` are read by `cf`, not by Wrangler itself. The
+# deployment reads `cloudflare.config.ts`, so the values here hold the ones of
+# that file, and the tests check that they do.
 
 name = 'blog'
-compatibility_date = '2025-07-31'
+compatibility_date = '2026-12-03'
 
 [assets]
 directory = './dist'
 not_found_handling = '404-page'
-
-# Cloudflare builds a preview of every branch with `wrangler preview`, which
-# stops without a `previews` block. The Worker holds no variables, no secrets
-# and no bindings, so the preview needs nothing of its own: the block is empty
-# and the preview reads the assets and the compatibility settings above.
-[previews]
