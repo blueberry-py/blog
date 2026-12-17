@@ -92,8 +92,8 @@ describe('the deployment to GitHub Pages', () => {
 
     assert.equal(
       step?.with?.['node-version'],
-      '26.14.0',
-      'the action does not build with Node 26.14.0',
+      '26.15.0',
+      'the action does not build with Node 26.15.0',
     );
   });
 
@@ -168,7 +168,7 @@ describe('the deployment to Netlify', () => {
   it('pins the version of Node and the timezone of the site', () => {
     const environment = netlify().build?.environment ?? {};
 
-    assert.equal(environment.NODE_VERSION, '26.14.0');
+    assert.equal(environment.NODE_VERSION, '26.15.0');
     assert.equal(environment.TZ, 'Asia/Shanghai');
   });
 
@@ -261,8 +261,20 @@ describe('the deployment the README documents', () => {
     );
   });
 
+  it('tells the dashboard to deploy the built output with cf', () => {
+    assert.match(
+      read('README.md'),
+      /pnpm exec cf deploy dist/,
+      'the README does not tell Workers Builds how to deploy the built output',
+    );
+  });
+
   it('documents the preview of a branch', () => {
-    assert.match(read('README.md'), /cf previews deploy/);
+    assert.match(
+      read('README.md'),
+      /pnpm exec cf previews deploy dist/,
+      'the README does not tell Workers Builds how to deploy a preview',
+    );
   });
 
   it('tells the reader how the Worker is served locally', () => {
