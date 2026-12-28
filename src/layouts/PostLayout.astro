@@ -69,7 +69,11 @@ const related = relatedPosts(
         <slot />
       </div>
 
-      <TaxonomyLinks tags={post.data.tags} categories={post.data.categories} />
+      <TaxonomyLinks
+        tags={post.data.tags}
+        categories={post.data.categories}
+        series={post.data.series}
+      />
 
       <footer class="post-footer">
         <p class="post-license">{SITE_LICENSE}</p>

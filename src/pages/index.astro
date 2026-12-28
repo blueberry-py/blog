@@ -13,7 +13,12 @@ import {
   SITE_TITLE,
   withBase,
 } from '../lib/site.ts';
-import { collectTerms, sortTerms } from '../lib/taxonomy.ts';
+import {
+  collectTerms,
+  seriesName,
+  seriesSlug,
+  sortTerms,
+} from '../lib/taxonomy.ts';
 
 const posts = sortPosts(
   await getCollection('posts', ({ data }) => data.draft !== true),
@@ -24,11 +29,13 @@ const earlier = others.slice(0, 10);
 
 const categories = sortTerms(collectTerms(posts, 'categories'));
 const tags = sortTerms(collectTerms(posts, 'tags'));
+const series = collectTerms(posts, 'series', seriesSlug, seriesName);
 
 const places = [
   { href: '/archives/', label: 'All posts', count: posts.length },
   { href: '/categories/', label: 'Categories', count: categories.length },
   { href: '/tags/', label: 'Tags', count: tags.length },
+  { href: '/series/', label: 'Series', count: series.length },
 ];
 
 const years: { year: string; count: number }[] = [];

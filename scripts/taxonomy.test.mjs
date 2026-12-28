@@ -625,6 +625,69 @@ describe('the taxonomies of the built site', () => {
     );
   });
 
+  it('links the series from the homepage', () => {
+    assert.ok(
+      links(readPage('/')).includes('/series/'),
+      'the homepage does not link the series',
+    );
+  });
+
+  it('links the series of a post from the post', () => {
+    let withSeries = 0;
+
+    for (const post of posts) {
+      const html = readPage(`/post/${post.slug}/`);
+      const expected = [
+        ...new Set(
+          (post.series ?? []).map(routeSlug).filter((slug) => slug !== ''),
+        ),
+      ].map((slug) => `/series/${slug}/`);
+      const listed = links(html).filter((href) => href.startsWith('/series/'));
+
+      assert.deepEqual(
+        listed,
+        expected,
+        `the page of ${post.slug} links the wrong series`,
+      );
+
+      if (expected.length === 0) {
+        assert.doesNotMatch(
+          html,
+          /class="taxonomy-label">Series</,
+          `the page of ${post.slug} shows a series it does not have`,
+        );
+      } else {
+        withSeries += 1;
+      }
+    }
+
+    assert.ok(withSeries > 0, 'no post page links a series');
+  });
+
+  it('puts the series of a post between its categories and its tags', () => {
+    const post = posts.find(
+      (post) =>
+        (post.series ?? []).length > 0 &&
+        (post.categories ?? []).length > 0 &&
+        (post.tags ?? []).length > 0,
+    );
+
+    assert.ok(
+      post,
+      'the corpus has no post with categories, a series and tags',
+    );
+
+    const html = readPage(`/post/${post.slug}/`);
+    const categories = html.indexOf('taxonomy-label">Categories');
+    const series = html.indexOf('taxonomy-label">Series');
+    const tags = html.indexOf('taxonomy-label">Tags');
+
+    assert.ok(
+      categories >= 0 && series > categories && tags > series,
+      `the page of ${post.slug} does not order Categories, Series, Tags`,
+    );
+  });
+
   it('links every taxonomy page from the homepage', () => {
     const html = readPage('/');
     const linked = links(html);
