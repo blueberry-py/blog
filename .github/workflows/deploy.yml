@@ -62,7 +62,7 @@ jobs:
         with:
           path: .
           node-version: 26.15.1
-          package-manager: pnpm@12.30.1
+          package-manager: pnpm@12.31.0
 
   # Deployment job
   deploy:
