@@ -18,6 +18,11 @@ import { fileURLToPath } from 'node:url';
 
 import YAML from 'yaml';
 
+import {
+  collectTerms as collectFieldTerms,
+  seriesName,
+  seriesSlug,
+} from '../src/lib/taxonomy.ts';
 import { contentManifest, splitFrontMatter } from './content.mjs';
 
 const REPO_ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -337,6 +342,63 @@ function metaContent(html, attribute, value) {
 
   return unescapeHtml(pattern.exec(html)?.[1] ?? '');
 }
+
+describe('the terms of a series', () => {
+  it('builds the slug of a series without spaces', () => {
+    assert.equal(
+      seriesSlug('this month for pythonistas'),
+      'this-month-for-pythonistas',
+    );
+    assert.equal(seriesSlug('  One  Liner  '), 'one-liner');
+    assert.equal(seriesSlug('ASTRO & Hugo'), 'astro-hugo');
+    assert.equal(seriesSlug('月报 2026'), '月报-2026');
+    assert.equal(seriesSlug('   ---  '), '');
+  });
+
+  it('shows a series in the spelling its posts use', () => {
+    assert.equal(
+      seriesName(['one liner', 'one liner', 'One Liner']),
+      'one liner',
+    );
+    assert.equal(seriesName(['mojo', 'Mojo']), 'Mojo');
+    assert.equal(seriesName(['uv']), 'uv');
+  });
+
+  it('collects the posts of a series by slug and skips blank names', () => {
+    const first = {
+      id: 'a',
+      data: {
+        date: new Date('2026-01-01T00:00:00Z'),
+        series: ['Mojo', 'one liner', '  '],
+      },
+    };
+    const second = {
+      id: 'b',
+      data: {
+        date: new Date('2026-02-01T00:00:00Z'),
+        series: ['mojo', 'one liner', ''],
+      },
+    };
+    const terms = collectFieldTerms(
+      [first, second],
+      'series',
+      seriesSlug,
+      seriesName,
+    );
+
+    assert.deepEqual(
+      terms.map((term) => ({
+        slug: term.slug,
+        name: term.name,
+        ids: term.posts.map((post) => post.id),
+      })),
+      [
+        { slug: 'mojo', name: 'Mojo', ids: ['b', 'a'] },
+        { slug: 'one-liner', name: 'one liner', ids: ['b', 'a'] },
+      ],
+    );
+  });
+});
 
 describe('the taxonomies of the built site', () => {
   before(() => {

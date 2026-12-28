@@ -23,6 +23,20 @@ export function termSlug(name: string): string {
   return name.trim().toLowerCase();
 }
 
+/**
+ * The slug of a series: its name in lower case, with hyphens in place of
+ * everything that is not a letter or a digit.
+ *
+ * A series is named with a phrase where a tag is a single word, so `this month
+ * for pythonistas` is served at `/series/this-month-for-pythonistas/`. Tags and
+ * categories keep `termSlug`, so their URLs stay what they were.
+ */
+export function seriesSlug(name: string): string {
+  return termSlug(name)
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 /** The number of capital letters a spelling carries. */
 function capitals(name: string): number {
   return (name.match(/[A-Z]/g) ?? []).length;
@@ -67,21 +81,57 @@ export function termName(spellings: Iterable<string>): string {
 }
 
 /**
+ * The name a series is shown with.
+ *
+ * A series is a name its author chose, so it is shown in the spelling the
+ * posts use: the most frequent spelling, with the one that carries the most
+ * capitals and then the alphabetical one breaking ties. The first letter is
+ * not capitalized the way `termName` does for a tag.
+ */
+export function seriesName(spellings: Iterable<string>): string {
+  const counts = new Map<string, number>();
+
+  for (const spelling of spellings) {
+    const name = spelling.trim();
+
+    if (name === '') continue;
+
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+
+  return (
+    [...counts.keys()].sort(
+      (a, b) =>
+        (counts.get(b) ?? 0) - (counts.get(a) ?? 0) ||
+        capitals(b) - capitals(a) ||
+        a.localeCompare(b, 'en'),
+    )[0] ?? ''
+  );
+}
+
+/**
  * The terms of a taxonomy, with the posts that carry them.
  *
  * The posts of a term are the posts whose front matter names the term, no
- * matter how they spelled it: `AI` and `ai` are the same term.
+ * matter how they spelled it: `AI` and `ai` are the same term. The field names
+ * where the terms come from, `slugOf` turns a name into the slug of its URL and
+ * `nameOf` picks the spelling the term is shown with; the defaults are the rule
+ * of tags and categories, so a series passes its own.
  */
 export function collectTerms(
   posts: CollectionEntry<'posts'>[],
-  field: 'tags' | 'categories',
+  field: 'tags' | 'categories' | 'series',
+  slugOf: (name: string) => string = termSlug,
+  nameOf: (spellings: Iterable<string>) => string = termName,
 ): Term[] {
   const spellings = new Map<string, string[]>();
   const members = new Map<string, CollectionEntry<'posts'>[]>();
 
   for (const post of posts) {
-    for (const value of post.data[field]) {
-      const slug = termSlug(value);
+    for (const value of post.data[field] ?? []) {
+      const slug = slugOf(value);
+
+      if (slug === '') continue;
 
       if (!spellings.has(slug)) spellings.set(slug, []);
       spellings.get(slug)?.push(value.trim());
@@ -93,7 +143,7 @@ export function collectTerms(
 
   return [...spellings.keys()].map((slug) => ({
     slug,
-    name: termName(spellings.get(slug) ?? []),
+    name: nameOf(spellings.get(slug) ?? []),
     posts: sortPosts(members.get(slug) ?? []),
   }));
 }
