@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -268,6 +268,65 @@ function collectTerms(field) {
 const tagTerms = collectTerms('tags');
 const categoryTerms = collectTerms('categories');
 
+/** The slug of a series, as the URL of the series spells it. */
+function routeSlug(name) {
+  return String(name)
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** The name a series page shows: the spelling the posts use most. */
+function spellingOf(names) {
+  const counts = new Map();
+
+  for (const name of names) {
+    const spelling = String(name).trim();
+
+    if (spelling === '') continue;
+
+    counts.set(spelling, (counts.get(spelling) ?? 0) + 1);
+  }
+
+  return (
+    [...counts.keys()].sort(
+      (a, b) =>
+        counts.get(b) - counts.get(a) ||
+        capitals(b) - capitals(a) ||
+        a.localeCompare(b, 'en'),
+    )[0] ?? ''
+  );
+}
+
+/** The series of the corpus, with the posts that carry them. */
+function collectSeries() {
+  const spellings = new Map();
+  const members = new Map();
+
+  for (const post of posts) {
+    for (const value of post.series ?? []) {
+      const slug = routeSlug(value);
+
+      if (slug === '') continue;
+
+      if (!spellings.has(slug)) spellings.set(slug, []);
+      spellings.get(slug).push(String(value).trim());
+
+      if (!members.has(slug)) members.set(slug, []);
+      members.get(slug).push(post);
+    }
+  }
+
+  return [...spellings.entries()].map(([slug, names]) => ({
+    slug,
+    name: spellingOf(names),
+    posts: members.get(slug),
+  }));
+}
+
+const seriesTerms = collectSeries();
+
 /** The visible text of an HTML document, without tags and without repeated spaces. */
 function textContent(html) {
   return html
@@ -467,6 +526,105 @@ describe('the taxonomies of the built site', () => {
     }
   });
 
+  it('serves a page for every series, at a URL without spaces', () => {
+    assert.ok(
+      existsSync(pageFile('/series/')),
+      'no index of the series was built',
+    );
+
+    for (const term of seriesTerms) {
+      assert.ok(
+        existsSync(pageFile(`/series/${term.slug}/`)),
+        `no page was built for the series ${term.name}`,
+      );
+    }
+
+    assert.ok(
+      readdirSync(path.join(DIST_DIR, 'series')).every(
+        (name) => !name.includes(' '),
+      ),
+      'a series was served at a URL with a space',
+    );
+  });
+
+  it('shows every series with the spelling its posts use', () => {
+    for (const term of seriesTerms) {
+      const html = readPage(`/series/${term.slug}/`);
+
+      assert.ok(
+        headingTexts(html).includes(term.name),
+        `the series ${term.name} is not shown with its own name`,
+      );
+    }
+  });
+
+  it('gives every series page its canonical URL', () => {
+    assert.ok(
+      readPage('/series/').includes(
+        `<link rel="canonical" href="${SITE}/series/">`,
+      ),
+      'the index of the series has no canonical URL',
+    );
+
+    for (const term of seriesTerms) {
+      assert.ok(
+        readPage(`/series/${term.slug}/`).includes(
+          `<link rel="canonical" href="${SITE}/series/${term.slug}/">`,
+        ),
+        `the page of the series ${term.name} has no canonical URL`,
+      );
+    }
+  });
+
+  it('lists only the posts of a series, from the newest to the oldest', () => {
+    for (const term of seriesTerms) {
+      const html = readPage(`/series/${term.slug}/`);
+      const expected = [...term.posts]
+        .sort(
+          (a, b) =>
+            new Date(b.date) - new Date(a.date) ||
+            a.slug.localeCompare(b.slug, 'en'),
+        )
+        .map((post) => post.slug);
+
+      assert.deepEqual(
+        linkedPosts(html),
+        expected,
+        `the page of the series ${term.name} lists the wrong posts`,
+      );
+    }
+  });
+
+  it('lists every series on the index of the series, most posts first', () => {
+    const html = readPage('/series/');
+    const expected = [...seriesTerms]
+      .sort(
+        (a, b) =>
+          b.posts.length - a.posts.length || a.name.localeCompare(b.name, 'en'),
+      )
+      .map((term) => `/series/${term.slug}/`);
+
+    assert.ok(headingTexts(html).includes('Series'));
+    assert.ok(
+      textContent(html).includes(
+        `${seriesTerms.length} series, most posts first`,
+      ),
+      'the index of the series does not count the series',
+    );
+    assert.match(
+      html,
+      /<ul\b[^>]*class="[^"]*\bterm-list--single\b[^"]*"/,
+      'the index of the series is not a single column',
+    );
+    assert.deepEqual(
+      links(html).filter(
+        (href) => href.startsWith('/series/') && href !== '/series/',
+      ),
+      expected,
+      'the index of the series does not link every series, most posts first',
+    );
+  });
+
   it('links every taxonomy page from the homepage', () => {
     const html = readPage('/');
     const linked = links(html);
@@ -659,6 +817,17 @@ describe('the taxonomies of the built site', () => {
       xml.includes(`<loc>${SITE}/categories/</loc>`),
       'the sitemap does not list the categories',
     );
+    assert.ok(
+      xml.includes(`<loc>${SITE}/series/</loc>`),
+      'the sitemap does not list the series',
+    );
+
+    for (const term of seriesTerms) {
+      assert.ok(
+        xml.includes(`<loc>${SITE}/series/${term.slug}/</loc>`),
+        `the sitemap does not list the series ${term.name}`,
+      );
+    }
   });
 
   it('describes every post for social networks', () => {

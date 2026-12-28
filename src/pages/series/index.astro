@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/site.ts';
+import {
+  collectTerms,
+  seriesName,
+  seriesSlug,
+  sortTerms,
+} from '../../lib/taxonomy.ts';
+
+const posts = await getCollection('posts', ({ data }) => data.draft !== true);
+const terms = sortTerms(collectTerms(posts, 'series', seriesSlug, seriesName));
+---
+
+<BaseLayout
+  title="Series"
+  description="The series of the posts of BlueberryPy"
+  path="/series/"
+>
+  <h1 class="page-title">Series</h1>
+  <p class="page-subtitle">{terms.length} series, most posts first</p>
+
+  <ul class="term-list term-list--single">
+    {terms.map((term) => (
+      <li>
+        <a href={withBase(`/series/${term.slug}/`)}>{term.name}</a>
+        <span class="term-count">
+          {term.posts.length} {term.posts.length === 1 ? 'post' : 'posts'}
+        </span>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

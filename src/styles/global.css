@@ -1182,6 +1182,11 @@ img {
   list-style: none;
 }
 
+/* A series is named with a phrase: its index is one column, not two. */
+.term-list--single {
+  columns: 1;
+}
+
 .term-list li {
   display: flex;
   align-items: baseline;
