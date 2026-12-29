@@ -7,6 +7,10 @@ config:
   MD001: false
   # MD013: the prose and the console output of an article are long lines.
   MD013: false
+  # MD024: a subheading such as "Comparison with Rust" repeats under each
+  # section of an article; only siblings are kept distinct.
+  MD024:
+    siblings_only: true
   # MD025: an article may have more than one top-level heading.
   MD025: false
   # MD032: a list is not always surrounded by blank lines.
