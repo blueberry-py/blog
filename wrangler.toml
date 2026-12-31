@@ -3,9 +3,9 @@
 # deployment reads `cloudflare.config.ts`, so the values here hold the ones of
 # that file, and the tests check that they do.
 
-name = 'blog'
-compatibility_date = '2026-12-03'
+name = "blog"
+compatibility_date = "2026-12-03"
 
 [assets]
-directory = './dist'
-not_found_handling = '404-page'
+directory = "./dist"
+not_found_handling = "404-page"
